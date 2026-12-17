@@ -260,6 +260,21 @@ DataTable:focus {
     border: round #ff1744;
 }
 
+DataTable > .datatable--cursor {
+    background: rgba(255, 23, 68, 0.12);
+    color: #e8dce0;
+}
+
+DataTable:focus > .datatable--cursor {
+    background: rgba(255, 23, 68, 0.22);
+    color: #ffffff;
+    text-style: bold;
+}
+
+DataTable > .datatable--hover {
+    background: rgba(255, 23, 68, 0.09);
+}
+
 #now-playing-stage {
     height: 1fr;
 }
@@ -473,6 +488,9 @@ Screen.theme-cyber #search-toolbar .action-btn.-primary { background: transparen
 Screen.theme-cyber .action-btn.-primary { background: #00f0ff; color: #080a14; }
 Screen.theme-cyber .tb-btn.-on { background: #00f0ff; color: #080a14; }
 Screen.theme-cyber DataTable:focus { border: round #00f0ff; }
+Screen.theme-cyber DataTable > .datatable--cursor { background: rgba(0, 240, 255, 0.11); color: #dcecee; }
+Screen.theme-cyber DataTable:focus > .datatable--cursor { background: rgba(0, 240, 255, 0.20); color: #ffffff; text-style: bold; }
+Screen.theme-cyber DataTable > .datatable--hover { background: rgba(0, 240, 255, 0.08); }
 Screen.theme-cyber #sidebar-art-card:hover { border: round #00f0ff; }
 Screen.theme-cyber #player-bar { background: #11162a; border-top: solid #263152; }
 
@@ -488,6 +506,9 @@ Screen.theme-emerald #search-toolbar .action-btn.-primary { background: transpar
 Screen.theme-emerald .action-btn.-primary { background: #1db954; color: #08100a; }
 Screen.theme-emerald .tb-btn.-on { background: #1db954; color: #08100a; }
 Screen.theme-emerald DataTable:focus { border: round #1db954; }
+Screen.theme-emerald DataTable > .datatable--cursor { background: rgba(29, 185, 84, 0.12); color: #dcece2; }
+Screen.theme-emerald DataTable:focus > .datatable--cursor { background: rgba(29, 185, 84, 0.22); color: #ffffff; text-style: bold; }
+Screen.theme-emerald DataTable > .datatable--hover { background: rgba(29, 185, 84, 0.09); }
 Screen.theme-emerald #sidebar-art-card:hover { border: round #1db954; }
 Screen.theme-emerald #player-bar { background: #111c15; border-top: solid #25382c; }
 
@@ -503,6 +524,9 @@ Screen.theme-amber #search-toolbar .action-btn.-primary { background: transparen
 Screen.theme-amber .action-btn.-primary { background: #ff9f1c; color: #120d08; }
 Screen.theme-amber .tb-btn.-on { background: #ff9f1c; color: #120d08; }
 Screen.theme-amber DataTable:focus { border: round #ff9f1c; }
+Screen.theme-amber DataTable > .datatable--cursor { background: rgba(255, 159, 28, 0.12); color: #ece2d6; }
+Screen.theme-amber DataTable:focus > .datatable--cursor { background: rgba(255, 159, 28, 0.22); color: #ffffff; text-style: bold; }
+Screen.theme-amber DataTable > .datatable--hover { background: rgba(255, 159, 28, 0.09); }
 Screen.theme-amber #sidebar-art-card:hover { border: round #ff9f1c; }
 Screen.theme-amber #player-bar { background: #1c1610; border-top: solid #3b2e22; }
 
@@ -518,6 +542,9 @@ Screen.theme-lavender #search-toolbar .action-btn.-primary { background: transpa
 Screen.theme-lavender .action-btn.-primary { background: #b388ff; color: #0c0a14; }
 Screen.theme-lavender .tb-btn.-on { background: #b388ff; color: #0c0a14; }
 Screen.theme-lavender DataTable:focus { border: round #b388ff; }
+Screen.theme-lavender DataTable > .datatable--cursor { background: rgba(179, 136, 255, 0.12); color: #e2dcf0; }
+Screen.theme-lavender DataTable:focus > .datatable--cursor { background: rgba(179, 136, 255, 0.22); color: #ffffff; text-style: bold; }
+Screen.theme-lavender DataTable > .datatable--hover { background: rgba(179, 136, 255, 0.09); }
 Screen.theme-lavender #sidebar-art-card:hover { border: round #b388ff; }
 Screen.theme-lavender #player-bar { background: #171429; border-top: solid #312a4f; }
 
@@ -533,6 +560,9 @@ Screen.theme-nord #search-toolbar .action-btn.-primary { background: transparent
 Screen.theme-nord .action-btn.-primary { background: #88c0d0; color: #11151d; }
 Screen.theme-nord .tb-btn.-on { background: #88c0d0; color: #11151d; }
 Screen.theme-nord DataTable:focus { border: round #88c0d0; }
+Screen.theme-nord DataTable > .datatable--cursor { background: rgba(136, 192, 208, 0.12); color: #dce8ec; }
+Screen.theme-nord DataTable:focus > .datatable--cursor { background: rgba(136, 192, 208, 0.22); color: #ffffff; text-style: bold; }
+Screen.theme-nord DataTable > .datatable--hover { background: rgba(136, 192, 208, 0.09); }
 Screen.theme-nord #sidebar-art-card:hover { border: round #88c0d0; }
 Screen.theme-nord #player-bar { background: #1d2432; border-top: solid #344054; }
 
@@ -555,5 +585,8 @@ Screen.theme-miku .tb-btn.-on { background: #39c5bb; color: #081214; }
 Screen.theme-miku #tb-like.-on { background: #e12885; color: #ffffff; }
 Screen.theme-miku DataTable { background: #0f151a; border: round #264549; }
 Screen.theme-miku DataTable:focus { border: round #39c5bb; }
+Screen.theme-miku DataTable > .datatable--cursor { background: rgba(57, 197, 187, 0.12); color: #dcecea; }
+Screen.theme-miku DataTable:focus > .datatable--cursor { background: rgba(57, 197, 187, 0.22); color: #ffffff; text-style: bold; }
+Screen.theme-miku DataTable > .datatable--hover { background: rgba(57, 197, 187, 0.09); }
 Screen.theme-miku #np-hero-card, Screen.theme-miku #np-lyrics-card { background: #121920; border: round #264549; }
 Screen.theme-miku #player-bar { background: #131c22; border-top: solid #39c5bb; }

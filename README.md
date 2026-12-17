@@ -42,7 +42,9 @@ winget install Gyan.FFmpeg astral-sh.uv
 Abre una **nueva** ventana de PowerShell y ejecuta:
 ```powershell
 uv tool install git+https://github.com/mpinedarecinos/jocote-ytm-player
+uv tool update-shell
 ```
+Si es tu primera vez usando `uv`, cierra y vuelve a abrir PowerShell para que el comando `ytm` quede disponible en tu `PATH`.
 
 ### macOS / Linux
 ```bash
@@ -68,6 +70,10 @@ ytm play "lofi hip hop"
 ytm play "daft punk" --tui
 ytm tui --query "synthwave" --theme miku
 
+# Abrir directamente el buscador en la TUI (con o sin búsqueda inicial)
+ytm search
+ytm search "synthwave" --tui
+
 # Buscar desde la línea de comandos
 ytm search "miles davis" --type albums --limit 5
 
@@ -92,10 +98,11 @@ ytm doctor
 
 | Tecla / Acción | Función |
 | --- | --- |
-| `/` | Enfocar barra de búsqueda (`Esc` sale del input, `Ctrl+Backspace` borra palabra) |
+| `Ctrl+F` / `Ctrl+K` / `/` | Ir directo a la barra de búsqueda (`Esc` sale del input, `Ctrl+Backspace` borra palabra) |
 | `1` – `6` | Cambiar de vista (Buscar, Cola, Reproduciendo, Favoritos, Playlists, Historial) |
 | `7` | Abrir selector visual de temas |
-| `Enter` | Reproducir canción / abrir álbum, artista o playlist |
+| `Backspace` | Volver a la pestaña / sección anterior (como botón de regresar) |
+| `Enter` | Reproducir canción (abre la Cola automáticamente) / abrir álbum, artista o playlist |
 | `Space` | Reproducir / Pausar (o iniciar la canción seleccionada si está detenido) |
 | `n` / `p` | Siguiente / Anterior canción |
 | `<-` / `->` | Adelantar / Retroceder `5s` (o haz clic directo en la barra de progreso) |

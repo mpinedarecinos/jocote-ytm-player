@@ -9,6 +9,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 from click.testing import CliRunner
+from rich.style import Style
 from textual.widgets import Button, DataTable, Footer, Input, Label, Static
 
 from ytm_cli.art import THEMES
@@ -18,7 +19,7 @@ from ytm_cli.models import Track
 from ytm_cli.storage import LibraryStorage
 from ytm_cli.stream import StreamInfo
 from ytm_cli.tui.app import YTMApp
-from ytm_cli.tui.widgets import HelpModal, ProgressBarSeekable, ThemePickerModal
+from ytm_cli.tui.widgets import HelpModal, ProgressBarSeekable, ThemePickerModal, TrackTable
 
 
 def test_progress_bar_solid_block_and_shaded_track() -> None:
@@ -265,8 +266,33 @@ async def test_tui_pilot_ascii_no_footer_volume_keys_themes_and_modals(tmp_path:
         await pilot.press("1")
         assert app.query_one("#main-switcher").current == "view-search"
 
-        # Open & close HelpModal
+        # Ctrl+F jumps directly to Search from another view, focuses & selects text
+        await pilot.press("2")
+        assert app.query_one("#main-switcher").current == "view-queue"
+        await pilot.press("ctrl+f")
+        await pilot.pause(0.05)
+        assert app.query_one("#main-switcher").current == "view-search"
+        assert app.focused is search_input
+        assert search_input.selected_text == "-+=queen test 123"
+        await pilot.press(*list("new query"))
+        await pilot.pause(0.05)
+        assert search_input.value == "new query"
+
+        # Ctrl+K also jumps directly to Search from Now Playing view
+        await pilot.press("escape")
+        await pilot.press("3")
+        assert app.query_one("#main-switcher").current == "view-lyrics"
+        await pilot.press("ctrl+k")
+        await pilot.pause(0.05)
+        assert app.query_one("#main-switcher").current == "view-search"
+        assert app.focused is search_input
+        await pilot.press("escape")
+
+        # Open & close HelpModal (Ctrl+F must not hijack an open modal)
         await pilot.press("?")
+        await pilot.pause(0.05)
+        assert isinstance(app.screen, HelpModal)
+        await pilot.press("ctrl+f")
         await pilot.pause(0.05)
         assert isinstance(app.screen, HelpModal)
         await pilot.press("escape")
@@ -328,3 +354,182 @@ async def test_tui_pilot_ascii_no_footer_volume_keys_themes_and_modals(tmp_path:
         await pilot.click("#tb-shuffle")
         await pilot.pause(0.05)
         assert ctrl.shuffle is True
+
+
+def test_cli_search_direct_to_tui(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("YTM_CLI_HOME", str(tmp_path))
+    runner = CliRunner()
+
+    with (
+        patch("ytm_cli.cli.PlayerController") as mock_ctrl_cls,
+        patch("ytm_cli.cli.YTMApp") as mock_app_cls,
+    ):
+        res1 = runner.invoke(main, ["search"])
+        assert res1.exit_code == 0
+        mock_app_cls.assert_called_once_with(
+            controller=mock_ctrl_cls.return_value,
+            initial_query=None,
+            initial_filter="songs",
+        )
+        mock_app_cls.return_value.run.assert_called_once()
+
+    with (
+        patch("ytm_cli.cli.PlayerController") as mock_ctrl_cls,
+        patch("ytm_cli.cli.YTMApp") as mock_app_cls,
+    ):
+        res2 = runner.invoke(
+            main,
+            ["search", "miles davis", "--type", "albums", "--tui", "--theme", "miku"],
+        )
+        assert res2.exit_code == 0
+        mock_ctrl_cls.return_value.set_theme.assert_called_once_with("miku")
+        mock_app_cls.assert_called_once_with(
+            controller=mock_ctrl_cls.return_value,
+            initial_query="miles davis",
+            initial_filter="albums",
+        )
+        mock_app_cls.return_value.run.assert_called_once()
+
+
+@pytest.mark.asyncio
+async def test_tui_playing_row_theme_tint_queue_redirect_and_backspace_nav(tmp_path: Path) -> None:
+    yt = MagicMock()
+    yt.is_authenticated = False
+    yt.get_radio_tracks.return_value = []
+    yt.get_lyrics.return_value = None
+    sample_track = Track(
+        video_id="xyz987uvw65",
+        title="Miku Song",
+        artists=["Hatsune Miku"],
+        album="Digital Stars",
+        duration_seconds=195,
+    )
+    yt.search_songs.return_value = [sample_track]
+
+    resolver = MagicMock()
+    resolver.resolve.return_value = StreamInfo(
+        video_id=sample_track.video_id,
+        url="https://example.com/audio.webm",
+        http_headers={},
+        duration=195.0,
+        abr=128.0,
+        ext="opus",
+        resolved_at=time.time(),
+    )
+
+    class StubAudio:
+        def __init__(self) -> None:
+            self.volume = 0.8
+            self.muted = False
+            self.paused = False
+            self.is_active = False
+            self.position = 0.0
+            self.duration = 195.0
+            self.frames_played = 0
+            self.buffering = False
+            self.spectrum = (0.0,) * 16
+            self.on_track_end = None
+            self.on_error = None
+
+        def play(self, source, headers=None, duration=0.0, start_seconds=0.0, input_args=None) -> None:
+            self.is_active = True
+            self.paused = False
+
+        def toggle_pause(self) -> bool:
+            self.paused = not self.paused
+            return self.paused
+
+        def set_volume(self, vol: float) -> None:
+            self.volume = max(0.0, min(1.0, float(vol)))
+
+        def toggle_mute(self) -> bool:
+            self.muted = not self.muted
+            return self.muted
+
+        def stop(self) -> None:
+            self.is_active = False
+            self.paused = False
+
+        def close(self) -> None:
+            self.stop()
+
+    audio = StubAudio()
+    storage = LibraryStorage(tmp_path / "lib.db")
+    ctrl = PlayerController(
+        ytmusic=yt,
+        stream_resolver=resolver,
+        audio=audio,
+        storage=storage,
+        settings_path=tmp_path / "settings.json",
+    )
+
+    app = YTMApp(controller=ctrl, ytmusic=yt, storage=storage)
+    async with app.run_test(size=(120, 38)) as pilot:
+        # 1. Search for a song and press Enter -> auto-redirects to Queue view with theme-tinted playing row
+        await pilot.press(*list("miku"))
+        await pilot.press("enter")
+        await pilot.pause(0.15)
+        search_table = app.query_one("#search-table", TrackTable)
+        assert app.focused is search_table
+
+        await pilot.press("enter")
+        await pilot.pause(0.15)
+        q_table = app.query_one("#queue-table", TrackTable)
+        assert app.query_one("#main-switcher").current == "view-queue"
+        assert app.focused is q_table
+        assert q_table._playing_rows == {0}
+        assert q_table._playing_bg == THEMES["crimson"]["playing_bg"]
+        assert q_table._playing_fg == THEMES["crimson"]["playing_fg"]
+
+        # 2. Row style applies crimson playing colors, then updates to miku colors on theme switch
+        row_style = q_table._get_row_style(0, Style())
+        assert row_style.color is not None and row_style.color.name == THEMES["crimson"]["playing_fg"]
+        assert row_style.bgcolor is not None and row_style.bgcolor.name == THEMES["crimson"]["playing_bg"]
+
+        ctrl.set_theme("miku")
+        app._apply_theme("miku")
+        await pilot.pause(0.05)
+        assert q_table._playing_bg == THEMES["miku"]["playing_bg"]
+        assert q_table._playing_fg == THEMES["miku"]["playing_fg"]
+        miku_style = q_table._get_row_style(0, Style())
+        assert miku_style.color is not None and miku_style.color.name == THEMES["miku"]["playing_fg"]
+        assert miku_style.bgcolor is not None and miku_style.bgcolor.name == THEMES["miku"]["playing_bg"]
+
+        # 3. Backspace from Queue returns to Search and focuses search table
+        await pilot.press("backspace")
+        await pilot.pause(0.05)
+        assert app.query_one("#main-switcher").current == "view-search"
+        assert app.focused is search_table
+
+        # 4. Multi-step history: Favorites (4) -> Search (1) -> Enter plays song -> Queue -> Backspace x2
+        await pilot.press("4")
+        await pilot.pause(0.05)
+        assert app.query_one("#main-switcher").current == "view-favorites"
+        await pilot.press("1")
+        await pilot.pause(0.05)
+        assert app.query_one("#main-switcher").current == "view-search"
+        search_table.focus()
+        await pilot.press("enter")
+        await pilot.pause(0.15)
+        assert app.query_one("#main-switcher").current == "view-queue"
+
+        await pilot.press("backspace")
+        await pilot.pause(0.05)
+        assert app.query_one("#main-switcher").current == "view-search"
+        await pilot.press("backspace")
+        await pilot.pause(0.05)
+        assert app.query_one("#main-switcher").current == "view-favorites"
+
+        # 5. Backspace inside focused Search input deletes text and does NOT navigate back
+        await pilot.press("ctrl+f")
+        await pilot.pause(0.05)
+        search_input = app.query_one("#search-input", Input)
+        assert app.focused is search_input
+        assert app.query_one("#main-switcher").current == "view-search"
+        await pilot.press(*list("abc"))
+        await pilot.pause(0.05)
+        assert search_input.value == "abc"
+        await pilot.press("backspace")
+        await pilot.pause(0.05)
+        assert search_input.value == "ab"
+        assert app.query_one("#main-switcher").current == "view-search"

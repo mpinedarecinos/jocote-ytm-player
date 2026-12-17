@@ -50,6 +50,7 @@ from ytm_cli.tui.widgets import (
     SidebarArtCard,
     SmartInput,
     ThemePickerModal,
+    TrackTable,
     TransportAction,
 )
 from ytm_cli.ytmusic import YTMusicClient
@@ -65,6 +66,8 @@ class YTMApp(App[None]):
         Binding("q", "quit_app", "Quit", priority=False),
         Binding("?", "show_help", "Help", priority=False),
         Binding("/", "focus_search", "Search", priority=False),
+        Binding("ctrl+f", "jump_to_search", "Search", priority=True),
+        Binding("ctrl+k", "jump_to_search", "Search", show=False, priority=True),
         Binding("space", "toggle_pause", "Play/Pause", priority=False),
         Binding("n", "next_track", "Next", priority=False),
         Binding("p", "prev_track", "Prev", priority=False),
@@ -88,6 +91,7 @@ class YTMApp(App[None]):
         Binding("c", "clear_queue", "Clear Queue", priority=False),
         Binding("shift+up", "move_queue_up", "Move Up", priority=False),
         Binding("shift+down", "move_queue_down", "Move Down", priority=False),
+        Binding("backspace", "nav_back", "Back", show=False, priority=False),
         Binding("escape", "go_back", "Back", priority=False),
         Binding("1", "switch_view('view-search')", "Search", show=False, priority=False),
         Binding("2", "switch_view('view-queue')", "Queue", show=False, priority=False),
@@ -105,6 +109,7 @@ class YTMApp(App[None]):
         storage: LibraryStorage | None = None,
         initial_query: str | None = None,
         initial_track: Track | None = None,
+        initial_filter: str = "songs",
     ) -> None:
         super().__init__()
         self.ytmusic = ytmusic or (controller.ytmusic if controller else YTMusicClient())
@@ -116,7 +121,12 @@ class YTMApp(App[None]):
         self.initial_query = initial_query
         self.initial_track = initial_track
 
-        self._search_filter: str = "songs"
+        normalized_filter = (initial_filter or "songs").lower()
+        self._search_filter: str = (
+            normalized_filter
+            if normalized_filter in {"songs", "albums", "playlists", "artists"}
+            else "songs"
+        )
         self._search_items: list[Track | AlbumItem | PlaylistItem | ArtistItem] = []
         self._search_drill_tracks: list[Track] | None = None
         self._search_drill_title: str = ""
@@ -134,6 +144,7 @@ class YTMApp(App[None]):
         self._last_track_vid: str | None = None
         self._dynamic_accent: str | None = None
         self._ui_timer: Any = None
+        self._nav_history: list[str] = []
 
     def compose(self) -> ComposeResult:
         with Horizontal(id="app-body"):
@@ -184,7 +195,7 @@ class YTMApp(App[None]):
                         id="search-empty",
                         classes="empty-state",
                     )
-                    yield DataTable(id="search-table", cursor_type="row", zebra_stripes=True)
+                    yield TrackTable(id="search-table", cursor_type="row", zebra_stripes=True)
 
                 with Vertical(id="view-queue"):
                     with Horizontal(id="queue-action-bar"):
@@ -199,7 +210,7 @@ class YTMApp(App[None]):
                         id="queue-empty",
                         classes="empty-state",
                     )
-                    yield DataTable(id="queue-table", cursor_type="row", zebra_stripes=True)
+                    yield TrackTable(id="queue-table", cursor_type="row", zebra_stripes=True)
 
                 with Vertical(id="view-lyrics"):
                     with Horizontal(id="now-playing-stage"):
@@ -227,7 +238,7 @@ class YTMApp(App[None]):
                         id="favorites-empty",
                         classes="empty-state",
                     )
-                    yield DataTable(id="favorites-table", cursor_type="row", zebra_stripes=True)
+                    yield TrackTable(id="favorites-table", cursor_type="row", zebra_stripes=True)
 
                 with Vertical(id="view-playlists"):
                     with Horizontal(id="playlists-action-bar"):
@@ -240,7 +251,7 @@ class YTMApp(App[None]):
                         id="playlists-empty",
                         classes="empty-state",
                     )
-                    yield DataTable(id="playlists-table", cursor_type="row", zebra_stripes=True)
+                    yield TrackTable(id="playlists-table", cursor_type="row", zebra_stripes=True)
 
                 with Vertical(id="view-history"):
                     with Horizontal(classes="view-header"):
@@ -251,12 +262,16 @@ class YTMApp(App[None]):
                         id="history-empty",
                         classes="empty-state",
                     )
-                    yield DataTable(id="history-table", cursor_type="row", zebra_stripes=True)
+                    yield TrackTable(id="history-table", cursor_type="row", zebra_stripes=True)
 
         yield PlayerBar(id="player-bar")
 
     def on_mount(self) -> None:
         self._setup_tables()
+        if self._search_filter != "songs":
+            for b in self.query(".filter-btn"):
+                b.set_class(b.id == f"flt-{self._search_filter}", "-selected")
+            self._configure_search_columns(self._search_filter)
         self._apply_theme(self.controller.theme)
         self._ui_timer = self.set_interval(0.1, self._refresh_player_ui)
         self._refresh_favorites_view()
@@ -339,6 +354,7 @@ class YTMApp(App[None]):
             self.query_one("#np-artist", Static).update(
                 "CV01 Ready -- Pick a track" if is_miku else "Select a track to start"
             )
+        self._sync_playing_highlights()
 
     def _setup_tables(self) -> None:
         self._configure_search_columns("songs")
@@ -374,8 +390,13 @@ class YTMApp(App[None]):
             return
         self._activate_view(view_id)
 
-    def _activate_view(self, view_id: str) -> None:
+    def _activate_view(self, view_id: str, *, record_history: bool = True) -> None:
         switcher = self.query_one("#main-switcher", ContentSwitcher)
+        prev_view = self._current_view_id()
+        if record_history and prev_view != view_id:
+            self._nav_history.append(prev_view)
+            if len(self._nav_history) > 50:
+                self._nav_history = self._nav_history[-50:]
         switcher.current = view_id
         nav = self.query_one("#nav-list", ListView)
         order = [
@@ -396,6 +417,82 @@ class YTMApp(App[None]):
             self._refresh_playlists_view()
         elif view_id == "view-history":
             self._refresh_history_view()
+        self._sync_playing_highlights()
+
+    def _focus_view_content(self, view_id: str) -> None:
+        table_map = {
+            "view-search": "#search-table",
+            "view-queue": "#queue-table",
+            "view-favorites": "#favorites-table",
+            "view-playlists": "#playlists-table",
+            "view-history": "#history-table",
+        }
+        table_id = table_map.get(view_id)
+        if table_id:
+            table = self.query_one(table_id, DataTable)
+            if table.row_count > 0:
+                table.focus()
+            else:
+                self.set_focus(None)
+        elif view_id == "view-lyrics":
+            self.query_one("#lyrics-scroll", VerticalScroll).focus()
+        else:
+            self.set_focus(None)
+
+    def _open_queue_for_playback(self) -> None:
+        self._activate_view("view-queue")
+        self._last_queue_sig = (
+            tuple(t.video_id for t in self.controller.queue),
+            self.controller.current_index,
+        )
+        self._refresh_queue_table()
+        q_table = self.query_one("#queue-table", TrackTable)
+        if 0 <= self.controller.current_index < q_table.row_count:
+            q_table.move_cursor(row=self.controller.current_index)
+        if q_table.row_count > 0:
+            q_table.focus()
+
+    def _sync_playing_highlights(self) -> None:
+        try:
+            pal = get_theme(self.controller.theme)
+            fg = pal["playing_fg"]
+            bg = pal["playing_bg"]
+            cur = self.controller.current_track
+            cur_vid = cur.video_id if cur else None
+
+            q_idx = self.controller.current_index
+            q_rows = {q_idx} if 0 <= q_idx < len(self.controller.queue) else set()
+            self.query_one("#queue-table", TrackTable).set_playing_style(q_rows, fg, bg)
+
+            s_rows = {
+                i
+                for i, item in enumerate(self._search_items)
+                if isinstance(item, Track) and cur_vid and item.video_id == cur_vid
+            }
+            self.query_one("#search-table", TrackTable).set_playing_style(s_rows, fg, bg)
+
+            f_rows = {
+                i
+                for i, t in enumerate(self._favorites_items)
+                if cur_vid and t.video_id == cur_vid
+            }
+            self.query_one("#favorites-table", TrackTable).set_playing_style(f_rows, fg, bg)
+
+            p_rows = {
+                i
+                for i, t in enumerate(self._playlist_tracks)
+                if self._playlist_open_item is not None and cur_vid and t.video_id == cur_vid
+            }
+            self.query_one("#playlists-table", TrackTable).set_playing_style(p_rows, fg, bg)
+
+            h_rows = {
+                i
+                for i, (t, _) in enumerate(self._history_items)
+                if cur_vid and t.video_id == cur_vid
+            }
+            self.query_one("#history-table", TrackTable).set_playing_style(h_rows, fg, bg)
+        except NoMatches:
+            return
 
     def on_list_view_selected(self, event: ListView.Selected) -> None:
         if event.list_view.id == "nav-list" and event.item and event.item.id:
@@ -422,11 +519,19 @@ class YTMApp(App[None]):
     # ------------------------------------------------------------------
     # Search & Drill-down
     # ------------------------------------------------------------------
+    def action_jump_to_search(self) -> None:
+        if len(self.screen_stack) > 1:
+            return
+        self._activate_view("view-search")
+        search_input = self.query_one("#search-input", Input)
+        search_input.focus()
+        if search_input.value:
+            search_input.select_all()
+
     def action_focus_search(self) -> None:
         if self._is_typing():
             return
-        self._activate_view("view-search")
-        self.query_one("#search-input", Input).focus()
+        self.action_jump_to_search()
 
     def on_input_submitted(self, event: Input.Submitted) -> None:
         if event.input.id == "search-input":
@@ -457,6 +562,7 @@ class YTMApp(App[None]):
             track = self._get_highlighted_track()
             if track:
                 self.controller.play_track(track, replace_queue=True)
+                self._open_queue_for_playback()
         elif bid == "btn-act-enqueue":
             self._enqueue_highlighted()
         elif bid == "btn-act-next":
@@ -543,6 +649,7 @@ class YTMApp(App[None]):
         else:
             empty.update("No results found -- try a different query or filter.")
             empty.remove_class("hidden")
+        self._sync_playing_highlights()
 
     def _open_search_drill(self, title: str, tracks: list[Track]) -> None:
         self._search_drill_tracks = tracks
@@ -555,8 +662,10 @@ class YTMApp(App[None]):
         table = self.query_one("#search-table", DataTable)
         for t in tracks:
             table.add_row(t.title, t.artist_display, t.album or "", t.duration_display)
+        self._sync_playing_highlights()
         if tracks:
             table.focus()
+        self._sync_playing_highlights()
 
     def _exit_search_drill(self) -> None:
         if self._search_drill_tracks is None:
@@ -612,6 +721,7 @@ class YTMApp(App[None]):
                     self.controller.play_tracks(self._search_drill_tracks, start_index=idx)
                 else:
                     self.controller.play_track(item, replace_queue=True)
+                self._open_queue_for_playback()
             elif isinstance(item, AlbumItem):
                 self._load_drill_async(lambda: self.ytmusic.get_album_tracks(item.browse_id))
             elif isinstance(item, PlaylistItem):
@@ -623,6 +733,7 @@ class YTMApp(App[None]):
         elif tid == "favorites-table":
             if 0 <= idx < len(self._favorites_items):
                 self.controller.play_tracks(self._favorites_items, start_index=idx)
+                self._open_queue_for_playback()
         elif tid == "playlists-table":
             if self._playlist_open_item is None:
                 if 0 <= idx < len(self._playlists_list):
@@ -630,9 +741,11 @@ class YTMApp(App[None]):
             else:
                 if 0 <= idx < len(self._playlist_tracks):
                     self.controller.play_tracks(self._playlist_tracks, start_index=idx)
+                    self._open_queue_for_playback()
         elif tid == "history-table":
             if 0 <= idx < len(self._history_items):
                 self.controller.play_track(self._history_items[idx][0], replace_queue=True)
+                self._open_queue_for_playback()
 
     def _load_drill_async(self, loader: Any) -> None:
         def _worker() -> None:
@@ -663,6 +776,7 @@ class YTMApp(App[None]):
         nav_q_label = self.query_one("#nav-view-queue Label", Label)
         q_len = len(self.controller.queue)
         nav_q_label.update(f"2 Queue ({q_len})" if q_len > 0 else "2 Queue")
+        self._sync_playing_highlights()
 
     def _refresh_favorites_view(self) -> None:
         def _worker() -> None:
@@ -686,6 +800,7 @@ class YTMApp(App[None]):
         table.clear()
         for t in tracks:
             table.add_row(t.title, t.artist_display, t.album or "", t.duration_display)
+        self._sync_playing_highlights()
 
     def _refresh_playlists_view(self) -> None:
         if self._playlist_open_item is not None:
@@ -711,6 +826,7 @@ class YTMApp(App[None]):
             src = "Local" if pl.is_local else (pl.author or "YouTube Music")
             cnt = str(pl.track_count) if pl.track_count is not None else "?"
             table.add_row(pl.title, src, cnt)
+        self._sync_playing_highlights()
 
     def _open_playlist(self, playlist: PlaylistItem) -> None:
         self._playlist_open_item = playlist
@@ -740,6 +856,7 @@ class YTMApp(App[None]):
         table.add_columns("Title", "Artist", "Album", "Duration")
         for t in tracks:
             table.add_row(t.title, t.artist_display, t.album or "", t.duration_display)
+        self._sync_playing_highlights()
 
     def _refresh_history_view(self) -> None:
         items = self.storage.get_history(limit=100)
@@ -750,6 +867,7 @@ class YTMApp(App[None]):
         for track, ts in items:
             when = datetime.fromtimestamp(ts).strftime("%Y-%m-%d %H:%M")
             table.add_row(when, track.title, track.artist_display, track.duration_display)
+        self._sync_playing_highlights()
 
     def _load_track_stage_assets(self, track: Track) -> None:
         pal = get_theme(self.controller.theme)
@@ -846,6 +964,7 @@ class YTMApp(App[None]):
                 accent2_hex=secondary_hex,
                 accent_soft=get_theme(self.controller.theme)["accent_soft"],
                 theme_key=self.controller.theme,
+                playing_fg=get_theme(self.controller.theme)["playing_fg"],
             )
 
             if self._current_view_id() == "view-lyrics":
@@ -871,6 +990,7 @@ class YTMApp(App[None]):
         if cur_vid != self._last_track_vid:
             self._last_track_vid = cur_vid
             self._dynamic_accent = None
+            self._sync_playing_highlights()
             if track is not None:
                 self._load_track_stage_assets(track)
             else:
@@ -1169,6 +1289,21 @@ class YTMApp(App[None]):
         if self._is_typing() or self._current_view_id() != "view-queue":
             return
         self._move_queue_delta(1)
+
+    def action_nav_back(self) -> None:
+        if self._is_typing() or len(self.screen_stack) > 1:
+            return
+        if self._nav_history:
+            prev_view = self._nav_history.pop()
+            self._activate_view(prev_view, record_history=False)
+            self._focus_view_content(prev_view)
+            return
+        view = self._current_view_id()
+        if view == "view-search" and self._search_drill_tracks is not None:
+            self._exit_search_drill()
+        elif view == "view-playlists" and self._playlist_open_item is not None:
+            self._playlist_open_item = None
+            self._refresh_playlists_view()
 
     def action_go_back(self) -> None:
         if isinstance(self.focused, Input):

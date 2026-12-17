@@ -388,7 +388,7 @@ def play(query: str, use_tui: bool, no_radio: bool, theme: str | None) -> None:
 
 
 @main.command()
-@click.argument("query")
+@click.argument("query", required=False, default=None)
 @click.option(
     "--type",
     "search_type",
@@ -399,10 +399,37 @@ def play(query: str, use_tui: bool, no_radio: bool, theme: str | None) -> None:
 )
 @click.option("--limit", default=10, show_default=True, help="Maximum results to display.")
 @click.option("--json", "as_json", is_flag=True, help="Output raw JSON.")
-def search(query: str, search_type: str, limit: int, as_json: bool) -> None:
-    """Search YouTube Music songs, albums, playlists, or artists."""
-    yt = YTMusicClient()
+@click.option(
+    "--tui",
+    "-i",
+    "use_tui",
+    is_flag=True,
+    help="Open directly in the full-screen TUI search view.",
+)
+@click.option(
+    "--theme",
+    type=click.Choice(THEME_ORDER, case_sensitive=False),
+    default=None,
+    help="Override active studio theme (TUI mode).",
+)
+def search(
+    query: str | None,
+    search_type: str,
+    limit: int,
+    as_json: bool,
+    use_tui: bool,
+    theme: str | None,
+) -> None:
+    """Search YouTube Music, or open directly into the TUI search view."""
     kind = search_type.lower()
+    if use_tui or not query:
+        controller = PlayerController()
+        if theme:
+            controller.set_theme(theme.lower())
+        YTMApp(controller=controller, initial_query=query, initial_filter=kind).run()
+        return
+
+    yt = YTMusicClient()
     primary, _, _ = _resolve_theme_accent()
 
     if kind == "songs":

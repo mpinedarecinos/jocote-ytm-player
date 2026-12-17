@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from typing import Any
+
+from rich.style import Style
 from rich.text import Text
 from textual import events
 from textual.app import ComposeResult
@@ -10,7 +13,7 @@ from textual.containers import Horizontal, Vertical
 from textual.message import Message
 from textual.screen import ModalScreen
 from textual.widget import Widget
-from textual.widgets import Button, Input, Label, ListItem, ListView, Static
+from textual.widgets import Button, DataTable, Input, Label, ListItem, ListView, Static
 
 from ytm_cli.art import THEME_ORDER, THEMES, render_spectrum_bars, render_vinyl_fallback
 from ytm_cli.models import PlaybackStatus, PlaylistItem, RepeatMode, Track, format_duration
@@ -26,6 +29,32 @@ class SmartInput(Input):
         Binding("ctrl+w", "delete_left_word", "Delete left word", show=False),
         Binding("ctrl+delete", "delete_right_word", "Delete right word", show=False),
     ]
+
+
+class TrackTable(DataTable):
+    """DataTable that softly tints currently playing track rows in the active theme tone."""
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self._playing_rows: set[int] = set()
+        self._playing_fg: str = ""
+        self._playing_bg: str = ""
+
+    def set_playing_style(self, playing_rows: set[int], fg_hex: str, bg_hex: str) -> None:
+        rows = set(playing_rows)
+        if (rows, fg_hex, bg_hex) == (self._playing_rows, self._playing_fg, self._playing_bg):
+            return
+        self._playing_rows = rows
+        self._playing_fg = fg_hex
+        self._playing_bg = bg_hex
+        self._update_count += 1
+        self._clear_caches()
+        self.refresh()
+
+    def _get_row_style(self, row_index: int, base_style: Style) -> Style:
+        if row_index >= 0 and row_index in self._playing_rows and self._playing_bg:
+            return Style.parse(f"{self._playing_fg} on {self._playing_bg}")
+        return super()._get_row_style(row_index, base_style)
 
 
 class SeekRequested(Message):
@@ -196,6 +225,7 @@ class PlayerBar(Widget):
         accent2_hex: str,
         accent_soft: str = "#ff5277",
         theme_key: str = "crimson",
+        playing_fg: str | None = None,
     ) -> None:
         info_widget = self.query_one("#player-track-info", Static)
         codec_widget = self.query_one("#player-codec", Static)
@@ -218,15 +248,15 @@ class PlayerBar(Widget):
         if track is None:
             if theme_key == "miku":
                 info.append("[01] ", style="bold #39c5bb")
-                info.append("Ready -- Search a track or press / ", style="#9e9eb2")
+                info.append("Ready -- Search a track or press Ctrl+F ", style="#9e9eb2")
                 info.append("[CV01]", style="bold #e12885")
             else:
-                info.append("Ready -- Click a search result or press / to search", style="#9e9eb2")
+                info.append("Ready -- Click a result or press Ctrl+F or / to search", style="#9e9eb2")
         else:
             if is_fav:
                 fav_color = "#e12885" if theme_key == "miku" else accent_hex
                 info.append("* ", style=f"bold {fav_color}")
-            info.append(track.title, style="bold #ffffff")
+            info.append(track.title, style=f"bold {playing_fg or accent_soft}")
             info.append(f"  -  {track.artist_display}", style="#b8b8c8")
             if status == PlaybackStatus.LOADING:
                 info.append("  [Loading]", style="#ffbb33")
@@ -367,7 +397,8 @@ class HelpModal(ModalScreen[None]):
                         "  s / r / g      Toggle Shuffle / Repeat / Radio Autoplay",
                         "",
                         "[bold]Navigation, Search & Library[/bold]",
-                        "  /              Focus Search input (Esc exits input)",
+                        "  Ctrl+F / /     Jump directly to Search input (Ctrl+K also works; Esc exits)",
+                        "  Backspace      Go back to previous tab / section",
                         "  1 - 6          Switch tabs (Search, Queue, Now Playing, Favs, Lists, History)",
                         "  Enter          Play highlighted item / Open album or playlist",
                         "  P (Shift+p)    Play all tracks in current view",

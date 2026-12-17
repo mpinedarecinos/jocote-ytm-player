@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import re
 from unittest.mock import MagicMock, patch
 
 from PIL import Image
@@ -24,6 +25,8 @@ def test_themes_and_vinyl_fallback() -> None:
         pal = THEMES[key]
         assert pal["accent"].startswith("#")
         assert pal["accent2"].startswith("#")
+        assert re.fullmatch(r"#[0-9a-fA-F]{6}", pal["playing_bg"])
+        assert re.fullmatch(r"#[0-9a-fA-F]{6}", pal["playing_fg"])
         assert pal["name"]
         assert all(ord(c) < 128 for c in pal["name"])
 
