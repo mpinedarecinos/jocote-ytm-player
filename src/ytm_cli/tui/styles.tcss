@@ -1,0 +1,559 @@
+Screen {
+    background: #0a0a0e;
+    color: #f2f2f7;
+}
+
+#app-body {
+    height: 1fr;
+}
+
+#sidebar {
+    width: 26;
+    background: #131318;
+    border-right: solid #2a2a36;
+    padding: 0 1;
+}
+
+#brand-header {
+    color: #ff1744;
+    text-style: bold;
+    height: 1;
+    padding: 0 1;
+}
+
+#auth-badge {
+    color: #8e8ea0;
+    height: 1;
+    padding: 0 1;
+    margin-bottom: 1;
+}
+
+#nav-list {
+    background: transparent;
+    border: none;
+    height: auto;
+}
+
+#nav-list > ListItem {
+    padding: 0 1;
+    height: 1;
+    color: #b8b8c8;
+    margin-bottom: 0;
+}
+
+#nav-list > ListItem.--highlight {
+    background: #23232f;
+    color: #ffffff;
+    text-style: bold;
+}
+
+#miku-sitter {
+    width: 22;
+    height: 7;
+    margin: 1 1 0 1;
+    content-align: center bottom;
+}
+
+#sidebar-spacer {
+    height: 1fr;
+}
+
+#sidebar-art-card {
+    height: 13;
+    background: #0f0f15;
+    border: round #2a2a36;
+    padding: 0;
+    align: center middle;
+}
+
+#sidebar-art-card:hover {
+    border: round #ff1744;
+}
+
+#sidebar-art-img {
+    width: 22;
+    height: 10;
+    content-align: center middle;
+}
+
+#sidebar-art-caption {
+    height: 1;
+    width: 1fr;
+    color: #cccccc;
+    text-align: center;
+}
+
+#main-switcher {
+    width: 1fr;
+    height: 1fr;
+    padding: 0 1;
+}
+
+.view-header {
+    height: 1;
+    margin-bottom: 0;
+    align: left middle;
+}
+
+.view-title {
+    width: auto;
+    text-style: bold;
+    color: #ffffff;
+    margin-right: 2;
+}
+
+.view-hint {
+    width: auto;
+    color: #8e8ea0;
+}
+
+#search-bar {
+    height: 3;
+    margin: 0 0 1 0;
+    align: left middle;
+}
+
+#search-input {
+    width: 1fr;
+    height: 3;
+    background: #13131a;
+    border: round #2e2e3c;
+    color: #ffffff;
+    padding: 0 1;
+    margin-right: 1;
+}
+
+#search-input:focus {
+    background: #181824;
+    border: round #ff1744;
+}
+
+#btn-search-go {
+    width: auto;
+    height: 3;
+    min-width: 10;
+    background: #181824;
+    border: round #ff1744;
+    color: #ff1744;
+    padding: 0 1;
+    text-style: bold;
+}
+
+#btn-search-go:hover {
+    background: #ff1744;
+    color: #ffffff;
+}
+
+#search-toolbar {
+    height: 2;
+    margin-bottom: 0;
+    align: left bottom;
+}
+
+#toolbar-spacer {
+    width: 1fr;
+    height: 2;
+    border-bottom: solid #262634;
+}
+
+.filter-btn {
+    width: auto;
+    min-width: 6;
+    height: 2;
+    background: transparent;
+    border: none;
+    border-bottom: solid #262634;
+    color: #7e7e94;
+    padding: 0 2;
+    margin-right: 0;
+}
+
+.filter-btn:hover {
+    background: transparent;
+    color: #e2e2ee;
+}
+
+.filter-btn.-selected {
+    background: transparent;
+    color: #ff1744;
+    text-style: bold;
+    border-bottom: heavy #ff1744;
+}
+
+#search-toolbar .action-btn {
+    height: 2;
+    background: transparent;
+    border: none;
+    border-bottom: solid #262634;
+    color: #9a9ab0;
+    padding: 0 1;
+    margin-right: 0;
+}
+
+#search-toolbar .action-btn:hover {
+    background: transparent;
+    color: #ffffff;
+}
+
+#search-toolbar .action-btn.-primary {
+    background: transparent;
+    color: #ff1744;
+    text-style: bold;
+}
+
+#search-toolbar .action-btn.-primary:hover {
+    background: transparent;
+    color: #ff5277;
+}
+
+#search-drill-bar, #playlists-action-bar, #favorites-action-bar, #queue-action-bar {
+    height: 1;
+    margin-bottom: 0;
+    align: left middle;
+}
+
+.action-btn {
+    width: auto;
+    margin-right: 1;
+    min-width: 4;
+    height: 1;
+    background: #1e1e29;
+    border: none;
+    color: #eaeaf2;
+    padding: 0 1;
+}
+
+.action-btn:hover {
+    background: #2f2f40;
+}
+
+.action-btn.-primary {
+    background: #ff1744;
+    color: #ffffff;
+    text-style: bold;
+}
+
+.empty-state {
+    height: 1;
+    background: #13131a;
+    color: #9e9eb0;
+    content-align: center middle;
+    margin-bottom: 0;
+    padding: 0 1;
+}
+
+.hidden {
+    display: none;
+}
+
+DataTable, VerticalScroll, ListView {
+    scrollbar-size: 0 0;
+}
+
+DataTable {
+    height: 1fr;
+    background: #101016;
+    border: round #262634;
+}
+
+DataTable:focus {
+    border: round #ff1744;
+}
+
+#now-playing-stage {
+    height: 1fr;
+}
+
+#np-hero-card {
+    width: 38;
+    height: 1fr;
+    background: #13131a;
+    border: round #2a2a38;
+    padding: 0 1;
+    margin-right: 1;
+    align: center top;
+}
+
+#np-art-img {
+    width: 34;
+    height: 17;
+    margin-top: 1;
+    margin-bottom: 1;
+    content-align: center middle;
+}
+
+#np-title {
+    text-style: bold;
+    color: #ffffff;
+    text-align: center;
+    width: 1fr;
+}
+
+#np-artist {
+    color: #b8b8c8;
+    text-align: center;
+    width: 1fr;
+}
+
+#np-meta {
+    color: #88889c;
+    text-align: center;
+    width: 1fr;
+    margin-bottom: 1;
+}
+
+#np-visualizer {
+    height: 3;
+    width: 1fr;
+    content-align: center bottom;
+}
+
+#np-lyrics-card {
+    width: 1fr;
+    height: 1fr;
+    background: #121218;
+    border: round #2a2a38;
+    padding: 0 1;
+}
+
+#lyrics-title {
+    text-style: bold;
+    color: #ffffff;
+    margin-bottom: 1;
+}
+
+#lyrics-scroll {
+    height: 1fr;
+    padding: 0 1;
+}
+
+#lyrics-body {
+    color: #e4e4ef;
+}
+
+#player-bar {
+    height: 8;
+    background: #15151d;
+    border-top: solid #2c2c3a;
+    padding: 1 2;
+}
+
+#player-top-row {
+    height: 1;
+    align: left middle;
+}
+
+#player-track-info {
+    width: 1fr;
+    color: #ffffff;
+}
+
+#player-codec {
+    width: auto;
+    color: #8e8ea0;
+    margin-right: 1;
+}
+
+#player-spectrum-mini {
+    width: 18;
+    text-align: right;
+}
+
+#player-progress {
+    height: 1;
+    width: 1fr;
+    margin-top: 1;
+}
+
+#player-controls-row {
+    height: 1;
+    margin-top: 1;
+    align: left middle;
+}
+
+#player-controls-left {
+    width: 1fr;
+    height: 1;
+    align: left middle;
+}
+
+#player-controls-right {
+    width: auto;
+    height: 1;
+    align: right middle;
+}
+
+.tb-btn {
+    width: auto;
+    height: 1;
+    min-width: 4;
+    border: none;
+    background: #22222f;
+    color: #e2e2ee;
+    margin-right: 1;
+    padding: 0 1;
+}
+
+.tb-btn:hover {
+    background: #343448;
+}
+
+.tb-btn.-on {
+    background: #ff1744;
+    color: #ffffff;
+    text-style: bold;
+}
+
+#player-vol-gauge {
+    width: auto;
+    color: #d0d0e0;
+    margin-right: 1;
+}
+
+ModalScreen {
+    align: center middle;
+    background: rgba(0, 0, 0, 0.72);
+}
+
+#modal-box {
+    width: 68;
+    height: auto;
+    max-height: 28;
+    background: #161620;
+    border: round #ff1744;
+    padding: 1 2;
+}
+
+#modal-title {
+    text-style: bold;
+    color: #ff1744;
+    margin-bottom: 1;
+}
+
+#modal-input {
+    margin-top: 1;
+    margin-bottom: 1;
+    background: #0e0e14;
+    border: tall #343446;
+}
+
+#modal-input:focus {
+    border: tall #ff1744;
+}
+
+#modal-list {
+    height: 8;
+    background: #101018;
+    border: round #2c2c3c;
+    margin-bottom: 1;
+}
+
+#modal-list > ListItem {
+    padding: 0 1;
+}
+
+#modal-buttons {
+    height: 3;
+    align: right middle;
+}
+
+#modal-buttons Button {
+    margin-left: 1;
+}
+
+/* ---------------- Theme: Cyber Neon ---------------- */
+Screen.theme-cyber { background: #080a14; }
+Screen.theme-cyber #sidebar { background: #101424; border-right: solid #263152; }
+Screen.theme-cyber #brand-header { color: #00f0ff; }
+Screen.theme-cyber #search-input:focus { border: round #00f0ff; }
+Screen.theme-cyber #btn-search-go { background: #101424; border: round #00f0ff; color: #00f0ff; }
+Screen.theme-cyber #btn-search-go:hover { background: #00f0ff; color: #080a14; }
+Screen.theme-cyber .filter-btn.-selected { background: transparent; color: #00f0ff; border-bottom: heavy #00f0ff; }
+Screen.theme-cyber #search-toolbar .action-btn.-primary { background: transparent; color: #00f0ff; }
+Screen.theme-cyber .action-btn.-primary { background: #00f0ff; color: #080a14; }
+Screen.theme-cyber .tb-btn.-on { background: #00f0ff; color: #080a14; }
+Screen.theme-cyber DataTable:focus { border: round #00f0ff; }
+Screen.theme-cyber #sidebar-art-card:hover { border: round #00f0ff; }
+Screen.theme-cyber #player-bar { background: #11162a; border-top: solid #263152; }
+
+/* ---------------- Theme: Emerald Vinyl ---------------- */
+Screen.theme-emerald { background: #090e0b; }
+Screen.theme-emerald #sidebar { background: #101813; border-right: solid #25382c; }
+Screen.theme-emerald #brand-header { color: #1db954; }
+Screen.theme-emerald #search-input:focus { border: round #1db954; }
+Screen.theme-emerald #btn-search-go { background: #101813; border: round #1db954; color: #1db954; }
+Screen.theme-emerald #btn-search-go:hover { background: #1db954; color: #08100a; }
+Screen.theme-emerald .filter-btn.-selected { background: transparent; color: #1db954; border-bottom: heavy #1db954; }
+Screen.theme-emerald #search-toolbar .action-btn.-primary { background: transparent; color: #1db954; }
+Screen.theme-emerald .action-btn.-primary { background: #1db954; color: #08100a; }
+Screen.theme-emerald .tb-btn.-on { background: #1db954; color: #08100a; }
+Screen.theme-emerald DataTable:focus { border: round #1db954; }
+Screen.theme-emerald #sidebar-art-card:hover { border: round #1db954; }
+Screen.theme-emerald #player-bar { background: #111c15; border-top: solid #25382c; }
+
+/* ---------------- Theme: Amber Tape ---------------- */
+Screen.theme-amber { background: #0f0c09; }
+Screen.theme-amber #sidebar { background: #19140f; border-right: solid #3b2e22; }
+Screen.theme-amber #brand-header { color: #ff9f1c; }
+Screen.theme-amber #search-input:focus { border: round #ff9f1c; }
+Screen.theme-amber #btn-search-go { background: #19140f; border: round #ff9f1c; color: #ff9f1c; }
+Screen.theme-amber #btn-search-go:hover { background: #ff9f1c; color: #120d08; }
+Screen.theme-amber .filter-btn.-selected { background: transparent; color: #ff9f1c; border-bottom: heavy #ff9f1c; }
+Screen.theme-amber #search-toolbar .action-btn.-primary { background: transparent; color: #ff9f1c; }
+Screen.theme-amber .action-btn.-primary { background: #ff9f1c; color: #120d08; }
+Screen.theme-amber .tb-btn.-on { background: #ff9f1c; color: #120d08; }
+Screen.theme-amber DataTable:focus { border: round #ff9f1c; }
+Screen.theme-amber #sidebar-art-card:hover { border: round #ff9f1c; }
+Screen.theme-amber #player-bar { background: #1c1610; border-top: solid #3b2e22; }
+
+/* ---------------- Theme: Midnight Lavender ---------------- */
+Screen.theme-lavender { background: #0c0a14; }
+Screen.theme-lavender #sidebar { background: #151224; border-right: solid #312a4f; }
+Screen.theme-lavender #brand-header { color: #b388ff; }
+Screen.theme-lavender #search-input:focus { border: round #b388ff; }
+Screen.theme-lavender #btn-search-go { background: #151224; border: round #b388ff; color: #b388ff; }
+Screen.theme-lavender #btn-search-go:hover { background: #b388ff; color: #0c0a14; }
+Screen.theme-lavender .filter-btn.-selected { background: transparent; color: #b388ff; border-bottom: heavy #b388ff; }
+Screen.theme-lavender #search-toolbar .action-btn.-primary { background: transparent; color: #b388ff; }
+Screen.theme-lavender .action-btn.-primary { background: #b388ff; color: #0c0a14; }
+Screen.theme-lavender .tb-btn.-on { background: #b388ff; color: #0c0a14; }
+Screen.theme-lavender DataTable:focus { border: round #b388ff; }
+Screen.theme-lavender #sidebar-art-card:hover { border: round #b388ff; }
+Screen.theme-lavender #player-bar { background: #171429; border-top: solid #312a4f; }
+
+/* ---------------- Theme: Nord Frost ---------------- */
+Screen.theme-nord { background: #11151d; }
+Screen.theme-nord #sidebar { background: #1a202c; border-right: solid #344054; }
+Screen.theme-nord #brand-header { color: #88c0d0; }
+Screen.theme-nord #search-input:focus { border: round #88c0d0; }
+Screen.theme-nord #btn-search-go { background: #1a202c; border: round #88c0d0; color: #88c0d0; }
+Screen.theme-nord #btn-search-go:hover { background: #88c0d0; color: #11151d; }
+Screen.theme-nord .filter-btn.-selected { background: transparent; color: #88c0d0; border-bottom: heavy #88c0d0; }
+Screen.theme-nord #search-toolbar .action-btn.-primary { background: transparent; color: #88c0d0; }
+Screen.theme-nord .action-btn.-primary { background: #88c0d0; color: #11151d; }
+Screen.theme-nord .tb-btn.-on { background: #88c0d0; color: #11151d; }
+Screen.theme-nord DataTable:focus { border: round #88c0d0; }
+Screen.theme-nord #sidebar-art-card:hover { border: round #88c0d0; }
+Screen.theme-nord #player-bar { background: #1d2432; border-top: solid #344054; }
+
+/* ---------------- Theme: Hatsune Miku ---------------- */
+Screen.theme-miku { background: #0c0f13; color: #e6eef2; }
+Screen.theme-miku #sidebar { background: #13181e; border-right: solid #264549; }
+Screen.theme-miku #brand-header { color: #39c5bb; }
+Screen.theme-miku #auth-badge { color: #e12885; }
+Screen.theme-miku #nav-list > ListItem.--highlight { background: #1a262e; color: #86ece4; border-left: thick #e12885; }
+Screen.theme-miku #sidebar-art-card { background: #0e1419; border: round #264549; }
+Screen.theme-miku #sidebar-art-card:hover { border: round #e12885; }
+Screen.theme-miku #search-input { background: #131b21; border: round #264549; }
+Screen.theme-miku #search-input:focus { background: #18232b; border: round #39c5bb; }
+Screen.theme-miku #btn-search-go { background: #13181e; border: round #39c5bb; color: #39c5bb; }
+Screen.theme-miku #btn-search-go:hover { background: #39c5bb; color: #081214; }
+Screen.theme-miku .filter-btn.-selected { background: transparent; color: #39c5bb; border-bottom: heavy #39c5bb; }
+Screen.theme-miku #search-toolbar .action-btn.-primary { background: transparent; color: #e12885; }
+Screen.theme-miku .action-btn.-primary { background: #39c5bb; color: #081214; }
+Screen.theme-miku .tb-btn.-on { background: #39c5bb; color: #081214; }
+Screen.theme-miku #tb-like.-on { background: #e12885; color: #ffffff; }
+Screen.theme-miku DataTable { background: #0f151a; border: round #264549; }
+Screen.theme-miku DataTable:focus { border: round #39c5bb; }
+Screen.theme-miku #np-hero-card, Screen.theme-miku #np-lyrics-card { background: #121920; border: round #264549; }
+Screen.theme-miku #player-bar { background: #131c22; border-top: solid #39c5bb; }

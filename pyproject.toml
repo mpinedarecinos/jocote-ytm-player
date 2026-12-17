@@ -1,0 +1,35 @@
+[build-system]
+requires = ["hatchling>=1.24.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ytm-cli"
+version = "0.1.0"
+description = "End-to-end YouTube Music CLI and interactive TUI player"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "textual>=1.0.0",
+    "ytmusicapi>=1.9.0",
+    "yt-dlp>=2025.1.0",
+    "sounddevice>=0.5.0",
+    "numpy>=1.26.0",
+    "click>=8.1.0",
+    "pillow>=10.0.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.24.0",
+]
+
+[project.scripts]
+ytm = "ytm_cli.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ytm_cli"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
